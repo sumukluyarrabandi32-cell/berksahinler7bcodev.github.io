@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deyimler Oyunu</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial, sans-serif;
+background:linear-gradient(135deg,#1e3c72,#2a5298);
+color:white;
+text-align:center;
+}
+
+.container{
+margin-top:50px;
+}
+
+button{
+padding:10px 20px;
+margin:10px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-size:16px;
+}
+
+.question{
+font-size:28px;
+margin:20px;
+}
+
+.option{
+display:block;
+margin:10px auto;
+width:250px;
+background:white;
+color:black;
+}
+
+.bigIcon{
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+font-size:120px;
+display:none;
+}
+
+#scoreBoard{
+position:fixed;
+top:10px;
+right:10px;
+background:black;
+padding:10px;
+border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="login" class="container">
+<h1>Merhaba</h1>
+<p>Yapımcı: Berk Şahinler</p>
+<input type="text" id="username" placeholder="Kullanıcı adı">
+<br><br>
+<button onclick="start('easy')">Kolay</button>
+<button onclick="start('medium')">Orta</button>
+<button onclick="start('hard')">Zor</button>
+</div>
+
+<div id="game" class="container" style="display:none;">
+<div id="timer"></div>
+<div class="question" id="question"></div>
+<div id="options"></div>
+</div>
+
+<div id="scoreBoard">Puan: 0</div>
+<div id="icon" class="bigIcon"></div>
+
+<script>
+
+const questions = [
+{
+q:"“Kafayı yemek” ne demektir?",
+a:["Çok sinirlenmek","Akıllı olmak","Yemek yapmak","Spor yapmak"],
+correct:0
+},
+{
+q:"“Dilinde tüy bitmek” ne demektir?",
+a:["Çok konuşmak","Yorulmak","Üşümek","Sevinmek"],
+correct:0
+},
+{
+q:"“Burnu havada olmak” ne demektir?",
+a:["Kibirli olmak","Mutlu olmak","Üzgün olmak","Çalışkan olmak"],
+correct:0
+},
+{
+q:"“Gözden düşmek” ne demektir?",
+a:["Değerini kaybetmek","Mutlu olmak","Zengin olmak","Ünlü olmak"],
+correct:0
+}
+];
+
+let current=0;
+let score=0;
+let combo=0;
+let time=0;
+let timerInterval;
+let level="easy";
+
+function start(lvl){
+level=lvl;
+document.getElementById("login").style.display="none";
+document.getElementById("game").style.display="block";
+score=0;
+combo=0;
+current=0;
+
+if(level=="easy") time=1200;
+if(level=="medium") time=900;
+if(level=="hard") time=600;
+
+shuffle(questions);
+startTimer();
+showQuestion();
+}
+
+function startTimer(){
+timerInterval=setInterval(()=>{
+time--;
+document.getElementById("timer").innerText="Süre: "+time;
+if(time<=0){
+clearInterval(timerInterval);
+restart();
+}
+},1000);
+}
+
+function showQuestion(){
+if(current>=questions.length){
+restart();
+return;
+}
+
+let q=questions[current];
+document.getElementById("question").innerText=q.q;
+
+let optionsDiv=document.getElementById("options");
+optionsDiv.innerHTML="";
+
+let optionCount=2;
+if(level=="medium") optionCount=3;
+if(level=="hard") optionCount=4;
+
+let answers=q.a.slice(0,optionCount);
+shuffle(answers);
+
+answers.forEach(ans=>{
+let btn=document.createElement("button");
+btn.className="option";
+btn.innerText=ans;
+btn.onclick=()=>check(ans,q.a[q.correct]);
+optionsDiv.appendChild(btn);
+});
+}
+
+function check(selected,correct){
+if(selected==correct){
+score+=20;
+combo++;
+showIcon("✔","green");
+
+if(combo==4){
+alert("Combo yaptın dostum!");
+}
+if(score>=400){
+alert("Kazandın!");
+}
+}else{
+score-=10;
+combo=0;
+showIcon("✖","red");
+}
+document.getElementById("scoreBoard").innerText="Puan: "+score;
+current++;
+setTimeout(showQuestion,1000);
+}
+
+function showIcon(icon,color){
+let el=document.getElementById("icon");
+el.style.display="block";
+el.style.color=color;
+el.innerText=icon;
+setTimeout(()=>{el.style.display="none";},1000);
+}
+
+function restart(){
+alert("Yeniden başladın!");
+clearInterval(timerInterval);
+document.getElementById("game").style.display="none";
+document.getElementById("login").style.display="block";
+}
+
+function shuffle(array){
+array.sort(()=>Math.random()-0.5);
+}
+
+</script>
+
+</body>
+</html>
